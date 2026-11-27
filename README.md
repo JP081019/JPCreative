@@ -29,17 +29,20 @@ O build inclui TypeScript. O teste de navegador exige um servidor iniciado, Play
 ## Conteúdo e estrutura
 
 - `app/data/site.ts`: canais de contato, navegação, serviços e processo.
-- `app/data/projects.ts`: quatro cases tipados; capturas e links reutilizados de `app/data/home.ts`.
+- `app/data/home.ts`: registro de projetos, seis destaques e faixa de marcas com logo disponível.
+- `app/data/projects.ts`: sete estudos de caso, incluindo Joacylanny e Thiemi.
 - `app/data/legal.ts`: documentos operacionais preliminares.
 - `app/components/`: navegação, rodapé, composições editoriais e formulário.
 - `app/projetos/[slug]/`: páginas estáticas dos projetos.
-- `app/api/contato/`: validação e proteção do formulário.
+- `app/lib/contact.ts`: validação local e preparação da mensagem para o WhatsApp.
 - `app/globals.css`: Mineral Intelligence, layouts responsivos e Precision Motion.
-- `scripts/verify-site.mjs`: verificação de navegador e do endpoint.
+- `scripts/verify-site.mjs`: verificação de navegador, contato e SEO.
 - `scripts/prepare-brand.mjs`: favicon extraído do símbolo oficial fornecido.
 
 ## Antes de publicar
 
-O formulário ainda **não entrega mensagens** e informa isso explicitamente. WhatsApp e e-mail continuam disponíveis. Não há banco, rastreamento ou serviço de entrega configurado. Os documentos jurídicos estão marcados como preliminares e `noindex`.
+O formulário abre um rascunho no WhatsApp. O visitante revisa e confirma o envio por lá. O e-mail permanece disponível na página de contato. Os documentos jurídicos permanecem preliminares e com `noindex`.
 
 Veja o [registro de implementação e pendências de lançamento](docs/LANCAMENTO.md), incluindo os 17 requisitos, limitações das proteções, autorizações de portfólio e definições jurídicas necessárias. A publicação em produção exige autorização.
+
+Veja também a [atualização do portfólio de 28/10/2026](docs/ATUALIZACAO_PORTFOLIO.md), com a curadoria, as marcas, os links e os resultados das verificações mais recentes.

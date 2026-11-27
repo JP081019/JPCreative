@@ -1,16 +1,14 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
-import { useRef } from "react";
+import Image from "next/image";
+import { useRef, useState, type CSSProperties } from "react";
+import type { PortfolioBrand } from "../data/home";
 
-export type SliderBrand = {
-  name: string;
-  logo: StaticImageData;
-  url?: string;
-};
+export type SliderBrand = PortfolioBrand;
 
 export function InfiniteSlider({ brands }: { brands: SliderBrand[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
 
   const setSpeed = (rate: number) => {
     trackRef.current?.getAnimations().forEach((animation) => {
@@ -23,12 +21,11 @@ export function InfiniteSlider({ brands }: { brands: SliderBrand[] }) {
       {brands.map((brand) => {
         const content = (
           <>
-            <Image src={brand.logo} alt={hidden ? "" : `Logo ${brand.name}`} sizes="180px" />
-            <span>{brand.name}</span>
+            <span className="logo-slot"><Image src={brand.logo} alt={hidden ? "" : `Logo ${brand.name}`} sizes="(max-width: 600px) 150px, 200px" /></span>
           </>
         );
 
-        return brand.url ? (
+        return brand.url && !hidden ? (
           <a key={brand.name} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar site de ${brand.name}`} tabIndex={hidden ? -1 : undefined}>
             {content}
           </a>
@@ -40,8 +37,11 @@ export function InfiniteSlider({ brands }: { brands: SliderBrand[] }) {
   );
 
   return (
-    <div className="infinite-slider" onMouseEnter={() => setSpeed(0.32)} onMouseLeave={() => setSpeed(1)} onFocusCapture={() => setSpeed(0.32)} onBlurCapture={() => setSpeed(1)}>
-      <div className="brand-track" ref={trackRef}>{group()}{group(true)}</div>
-    </div>
+    <>
+      <div className="shell brand-slider-controls"><button type="button" aria-controls="portfolio-brand-track" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>{paused ? "Retomar faixa" : "Pausar faixa"}<span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span></button></div>
+      <div className="infinite-slider" onMouseEnter={() => setSpeed(0.32)} onMouseLeave={() => setSpeed(1)} onFocusCapture={(event) => { event.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }); }}>
+        <div className="brand-track" id="portfolio-brand-track" ref={trackRef} style={{ "--brand-duration": `${brands.length * 8}s`, animationPlayState: paused ? "paused" : "running" } as CSSProperties}>{group()}{group(true)}</div>
+      </div>
+    </>
   );
 }

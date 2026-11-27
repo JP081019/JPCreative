@@ -8,6 +8,9 @@ export const site = {
   github: "https://github.com/JP081019",
 } as const;
 
+export const organizationId = `${site.url}/#organization`;
+export const websiteId = `${site.url}/#website`;
+
 export const navigation = [
   { href: "/", label: "Início" },
   { href: "/projetos", label: "Projetos" },

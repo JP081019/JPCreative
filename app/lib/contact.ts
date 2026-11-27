@@ -1,17 +1,36 @@
-export type ContactValues = { name: string; contact: string; company: string; service: string; message: string };
-export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
-export const emptyContact: ContactValues = { name: "", contact: "", company: "", service: "", message: "" };
+import { services, site } from "../data/site";
 
-export function validateContact(input: unknown): { values: ContactValues; errors: ContactErrors } {
-  const raw = typeof input === "object" && input !== null ? input as Record<string, unknown> : {};
-  const values = Object.fromEntries(Object.keys(emptyContact).map((key) => [key, typeof raw[key] === "string" ? raw[key].trim() : ""])) as ContactValues;
+export type ContactValues = { name: string; service: string; message: string };
+export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
+export const emptyContact: ContactValues = { name: "", service: "", message: "" };
+
+export const contactServices = [
+  ...services.map(({ title }, index) => ({ value: String(index + 1), label: index === 0 ? "Criação de site profissional" : title })),
+  { value: "reformulacao", label: "Reformulação de site" },
+  { value: "seo", label: "SEO e melhorias de desempenho" },
+  { value: "parceria", label: "Modelo de parceria" },
+  { value: "outro", label: "Outro serviço" },
+];
+
+export function prepareWhatsAppContact(input: ContactValues) {
+  const name = input.name.trim();
+  const message = input.message.trim();
+  const service = contactServices.find(({ value }) => value === input.service);
   const errors: ContactErrors = {};
-  if (values.name.length < 2 || values.name.length > 100) errors.name = "Informe seu nome, entre 2 e 100 caracteres.";
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact);
-  const phone = /^[+()\d\s.-]+$/.test(values.contact) && values.contact.replace(/\D/g, "").length >= 10 && values.contact.replace(/\D/g, "").length <= 15;
-  if ((!email && !phone) || values.contact.length > 180) errors.contact = "Informe um e-mail válido ou um WhatsApp com DDD.";
-  if (values.company.length > 150) errors.company = "Use até 150 caracteres para o nome da empresa.";
-  if (values.service && !["1", "2", "3", "4", "parceria"].includes(values.service)) errors.service = "Selecione uma das opções disponíveis.";
-  if (values.message.length < 20 || values.message.length > 3000) errors.message = "Conte um pouco mais: use entre 20 e 3.000 caracteres.";
-  return { values, errors };
+
+  if (!name || name.length > 100) errors.name = "Informe seu nome.";
+  if (!service) errors.service = "Selecione o serviço desejado.";
+  if (!message || message.length > 3000) errors.message = "Escreva uma mensagem de até 3.000 caracteres.";
+  if (!service || Object.keys(errors).length) return { errors, url: null };
+
+  const text = [
+    "Olá! Encontrei a JP Creative pelo site e gostaria de conversar sobre um projeto.",
+    `Meu nome é ${name}.`,
+    `Tenho interesse em ${service.label}.`,
+    `Sobre o projeto:\n${message}`,
+    "Podemos conversar?",
+  ].join("\n\n");
+  const url = new URL(site.whatsapp);
+  url.searchParams.set("text", text);
+  return { errors, url: url.href };
 }

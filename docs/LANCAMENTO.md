@@ -1,5 +1,7 @@
 # JP Creative — execução e lançamento
 
+> Atualização de 28/10/2026: a vitrine da Home passou a usar quatro projetos interativos, acompanhados de um histórico com sete logos. Cabanas do Rio foi adicionado e Brava permanece no histórico. O relato abaixo registra a implementação inicial; consulte o [registro atualizado do portfólio](ATUALIZACAO_PORTFOLIO.md) para a curadoria e os testes atuais.
+
 O briefing mestre de outubro de 2026 substitui a direção visual do checkpoint da sessão 1. A implementação usa Mineral Intelligence, Plus Jakarta Sans e DM Sans, com a headline “Construímos o próximo nível.”.
 
 ## Implementação
@@ -14,11 +16,9 @@ O briefing mestre de outubro de 2026 substitui a direção visual do checkpoint 
 
 ## Estado real do contato
 
-WhatsApp e e-mail são links funcionais para os canais já cadastrados. O formulário **não entrega mensagens** e informa essa limitação antes e depois de uma tentativa. Não há provedor de envio, banco de dados ou credencial configurada.
+O formulário da página inicial e de `/contato` valida nome, serviço e mensagem no navegador. O botão abre um rascunho no número que já estava cadastrado. O visitante confirma o envio no WhatsApp. A página oferece um link para abrir o mesmo rascunho no navegador se a conversa não abrir e mantém o e-mail como outro canal.
 
-Cliente e servidor validam nome, contato, campos opcionais e mensagem. O endpoint restringe origem, tipo e tamanho de conteúdo, verifica campo antispam e tempo mínimo, e limita tentativas. Não registra o conteúdo em logs próprios. A resposta final é HTTP 503, nunca um sucesso simulado.
-
-O limite de cinco tentativas por dez minutos é local a cada processo e usa identificadores derivados de IP com hash e salt temporário. Entradas expiradas são removidas na solicitação seguinte; um reinício elimina os contadores. Não substitui limitação distribuída na hospedagem. O proxy de produção deve sobrescrever cabeçalhos de IP e encaminhar a origem correta. Nenhuma entrega poderá ser ativada antes da seleção do fornecedor, configuração de credenciais no servidor, atualização da política e teste real de recebimento.
+O endpoint anterior foi removido. Os campos ficam na memória da página e seguem diretamente ao WhatsApp quando o visitante abre a conversa. A política de privacidade descreve esse fluxo.
 
 ## Os 17 requisitos
 
@@ -28,7 +28,7 @@ O limite de cinco tentativas por dez minutos é local a cada processo e usa iden
 | 2. Termos | `/termos` distingue uso do site e contratação. Confirmar identificação e contratos. |
 | 3. Cookies | `/cookies`; aplicação sem rastreadores, cookies ou armazenamento persistente no navegador. Sem banner artificial. Auditar infraestrutura antes de publicar. |
 | 4. Reembolsos | `/reembolsos-e-cancelamentos` sinaliza condições ainda não fornecidas, sem inventar cláusulas. |
-| 5. Formulários | Finalidade informada, link de privacidade, validação nos dois lados, sem aceite genérico de marketing. Entrega pendente. |
+| 5. Formulários | Validação local, link para a política de privacidade e confirmação de envio no WhatsApp. |
 | 6. Minimização | Sem documentos pessoais, endereço ou campos sensíveis; conteúdo não persistido. Definir retenção das conversas dos canais externos. |
 | 7. Rastreamento | Nenhuma ferramenta de analytics/pixel adicionada. Qualquer inclusão futura requer inventário e revisão. |
 | 8. Acessibilidade | Semântica, labels, foco, diálogo nativo, movimento reduzido e verificação automatizada; não equivale a certificação WCAG. |
@@ -57,11 +57,11 @@ Antes de publicar: escolher a hospedagem, revisar logs e retenção, validar HTT
 - Autorização para divulgação e descrição dos quatro trabalhos; datas reais ainda omitidas.
 - Brava Spa usa o endereço de prévia já cadastrado no acervo. Confirmar sua situação antes de apresentá-lo como trabalho finalizado.
 - Logo vetorial e versão branca limpa: os arquivos brancos fornecidos apresentam artefatos; a aplicação usa a versão transparente escura aprovada. O favicon extrai o símbolo oficial sem redesenhá-lo.
-- Provedor de envio, base legal, acessos e retenção; ferramenta de analytics somente se houver uma finalidade definida.
+- Base legal, acessos e retenção das conversas nos canais cadastrados. Analytics depende de configuração autorizada.
 - Contratos, cancelamento, reembolso e condições da parceria.
 - Revisão de todos os textos dos cases e documentos legais.
 
-## Verificação
+## Verificação de outubro
 
 Resultados executados em 22/10/2026, com Next.js 16.4.2:
 
@@ -77,9 +77,27 @@ Resultados executados em 22/10/2026, com Next.js 16.4.2:
 - Auditoria de dependências de produção: zero vulnerabilidades reportadas. A auditoria completa mantém cinco alertas altos na cadeia `braces → micromatch → fast-glob → @next/eslint-plugin-next → eslint-config-next`, restrita às ferramentas de desenvolvimento. A sugestão automática restante faria downgrade incompatível do Next ESLint; não foi aplicada. Reavaliar quando houver correção compatível.
 - Medição local de produção, Chrome sem limitação de CPU/rede: LCP 556ms em 1440px e 244ms em 390px; CLS 0 em ambos; 141KB de scripts transferidos. Uma medição por tamanho, em contextos novos. INP não foi medido.
 
-O script `scripts/verify-site.mjs` verifica rotas, canonical, imagens, Open Graph dos cases, 46 combinações de rota/tamanho, menu, foco, Escape, resize, formulário, proteção do endpoint, 404, SEO, cabeçalhos, movimento reduzido e ausência de cookies/armazenamento. Usa Playwright e o Chrome/Edge instalado ou navegador do Playwright. Pode usar o runtime fornecido pelo Codex; fora dele, é necessário disponibilizar Playwright. O axe-core disponível com as ferramentas de desenvolvimento cobre regras WCAG 2 A/AA, 2.1 AA e 2.2 AA automatizáveis.
+O script `scripts/verify-site.mjs` verifica rotas, canonicals, imagens, metadados, JSON-LD, responsividade, navegação, rascunho do WhatsApp, sitemap, robots, cabeçalhos e armazenamento. O teste intercepta o link do WhatsApp para conferir o destino e o conteúdo do rascunho. Requer Playwright, axe-core, um servidor local e Chrome, Edge ou o Chromium do Playwright.
 
 Capturas e resultados ficam em `.qa/`, fora do controle de versão. Metas LCP, INP e CLS precisam de medição representativa no ambiente publicado e em dispositivos reais; uma verificação local não garante métricas de campo. A revisão manual com leitor de tela e dispositivos físicos continua necessária.
+
+## SEO e publicação da atualização de novembro
+
+- A página inicial apresenta a criação de sites profissionais. O portfólio demonstra aplicações para psicologia, terapias e hospedagem, incluindo o projeto de Cabanas do Rio em Alfredo Wagner (SC).
+- O sitemap inclui as rotas de Joacylanny e Thiemi. A marcação JSON-LD vincula a JP Creative ao site, aos serviços e aos projetos. O `robots.txt` usa a regra geral para permitir as páginas públicas. Referências sobre descoberta em busca com IA. [Google Search Central](https://developers.google.com/search/docs/appearance/ai-features?hl=pt) e [rastreadores da OpenAI](https://developers.openai.com/api/docs/bots).
+- Os termos “criação de sites profissionais”, “site para psicóloga” e “site para terapeuta” refletem serviços e exemplos do portfólio. Os termos regionais, de reformulação, SEO e cardápio digital ficam como hipóteses para avaliar com consultas, impressões, cliques e posição média no Search Console. O projeto não dispunha de dados autorizados para medir esses termos.
+- Após publicar, conferir se HTTP e a variante com `www` redirecionam para o host canônico configurado, `https://jpcreative.com.br/`. Confirmar o destino do WhatsApp e testar a abertura do rascunho em um celular e no WhatsApp Web.
+- No Google Search Console, abrir a propriedade do domínio ou verificá-la por DNS, se ainda não existir. Enviar `sitemap.xml` no relatório Sitemaps e usar a Inspeção de URL nas páginas novas. [Verificação da propriedade](https://support.google.com/webmasters/answer/9008080?hl=pt-BR) e [envio de sitemap](https://support.google.com/webmasters/answer/7451001?hl=pt-BR).
+- No Bing Webmaster Tools, conferir a propriedade e o sitemap. Se a propriedade ainda não tiver sido adicionada, o Bing permite importar a propriedade verificada do Search Console. [Como adicionar e verificar um site no Bing](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b).
+
+## Verificação da atualização de novembro
+
+- Build de produção e TypeScript aprovados no Next.js 16.4.2. ESLint aprovado.
+- Chrome validou 16 páginas, 70 combinações de tela e o comportamento do formulário em desktop e mobile. A bateria concluiu sem erros de execução e sem violações detectadas pelas regras automatizadas do axe.
+- A vitrine passou na seleção por teclado e na navegação entre os cases. As capturas de Joacylanny e Thiemi foram verificadas em desktop e mobile. Os links externos foram conferidos no HTML. A rede do ambiente impediu confirmar os domínios ao vivo e seus redirecionamentos.
+- A simulação do WhatsApp conferiu o número cadastrado, o rascunho com acentos, emoji e quebras de linha e o caminho alternativo. A abertura em um aparelho físico e o recebimento de uma mensagem continuam pendentes.
+- Medição local isolada no Chrome, sem limitação de CPU ou rede, registrou LCP de 656 ms em 1440 px e 220 ms em 390 px, com CLS 0 nos dois tamanhos. A verificação de INP e as métricas de campo dependem de dados representativos de uso.
+- Mudanças locais na branch `main`, sem commit, push ou deploy.
 
 Não remover o `noindex` dos documentos preliminares até sua aprovação. Atualizar o sitemap se eles forem liberados para indexação.
 

@@ -42,12 +42,39 @@ const details: Record<string, Omit<CaseStudy, keyof ExistingProject>> = {
     solution: "Uma experiência de apresentação da Brava Spa, com composição visual que funciona em telas amplas e dispositivos móveis.",
     focus: ["Direção de arte", "Imagens em destaque", "Adaptação entre telas"],
   },
+  "cabanas-do-rio": {
+    year: null,
+    context: "A Cabanas do Rio oferece hospedagem em meio à natureza em Alfredo Wagner, Santa Catarina. O site apresenta o lugar e a experiência de estadia.",
+    objective: "Apresentar as cabanas, a atmosfera da estadia e os caminhos para conhecer a localização e iniciar uma reserva.",
+    approach: "Fotografias da natureza, tons minerais e tipografia editorial dão espaço à paisagem, com uma composição própria para cada tamanho de tela.",
+    solution: "Um website de apresentação da hospedagem e de sua experiência, com informações sobre as cabanas e navegação adaptada ao celular.",
+    focus: ["Fotografia e atmosfera", "Experiência de hospedagem", "Composição responsiva"],
+  },
+  joacylanny: {
+    year: null,
+    context: "Joacylanny apresenta sua atuação como psicóloga e psicanalista e oferece um caminho para conhecer sua abordagem antes do primeiro contato.",
+    objective: "Explicar como funciona o atendimento e deixar o agendamento fácil de encontrar.",
+    approach: "Tons quentes, tipografia editorial e uma fotografia de formas arquitetônicas dão espaço ao texto de apresentação.",
+    solution: "Em telas amplas, texto e fotografia aparecem lado a lado. No celular, o botão de agendamento aparece antes da imagem.",
+    focus: ["Site para psicóloga", "Apresentação do atendimento", "Agendamento"],
+  },
+  "thiemi-zanluca": {
+    year: null,
+    context: "Thiemi apresenta seu trabalho com terapias integrativas, incluindo técnicas manuais, e reúne as experiências oferecidas em seu site profissional.",
+    objective: "Dar visibilidade aos atendimentos e facilitar a escolha do próximo passo, da descoberta dos serviços ao agendamento.",
+    approach: "Uma fotografia da profissional, tons de verde e elementos botânicos trazem a identidade do atendimento para o site.",
+    solution: "A página inicial dá acesso às opções de cuidado e ao agendamento. No celular, a apresentação e o retrato se reorganizam em uma coluna.",
+    focus: ["Site para terapeuta", "Direção visual", "Navegação responsiva"],
+  },
 };
 
-const order = ["brava-spa", "kleber-moreira", "ana-dias", "ely-oliveira"];
-export const caseStudies: CaseStudy[] = order.map((slug) => ({
-  ...existingProjects.find((project) => project.slug === slug)!,
-  ...details[slug],
+const orderedProjects = [
+  ...existingProjects.filter((project) => project.featured),
+  ...existingProjects.filter((project) => !project.featured),
+];
+export const caseStudies: CaseStudy[] = orderedProjects.map((project) => ({
+  ...project,
+  ...details[project.slug],
 }));
 
 export function getProject(slug: string) {
