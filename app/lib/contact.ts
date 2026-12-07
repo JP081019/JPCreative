@@ -5,8 +5,7 @@ export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
 export const emptyContact: ContactValues = { name: "", service: "", message: "" };
 
 export const contactServices = [
-  ...services.map(({ title }, index) => ({ value: String(index + 1), label: index === 0 ? "Criação de site profissional" : title })),
-  { value: "reformulacao", label: "Reformulação de site" },
+  ...services.map(({ id, title }) => ({ value: id, label: title })),
   { value: "seo", label: "SEO e melhorias de desempenho" },
   { value: "parceria", label: "Modelo de parceria" },
   { value: "outro", label: "Outro serviço" },

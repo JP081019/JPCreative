@@ -4,7 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navigation } from "../data/site";
+import { approvedTestimonials } from "../data/testimonials";
 import { Brand } from "./Brand";
+import { QuoteLink } from "./QuoteLink";
+
+const links = approvedTestimonials.length
+  ? [...navigation.slice(0, -1), { href: "/#depoimentos", label: "Depoimentos" }, navigation[navigation.length - 1]]
+  : navigation;
 
 export function Header() {
   const pathname = usePathname();
@@ -37,7 +43,7 @@ export function Header() {
   function active(href: string) { return href === "/" ? pathname === "/" : pathname.startsWith(href); }
 
   return <header className="site-header" ref={header}>
-    <div className="shell header-inner"><Brand /><nav className="desktop-nav" aria-label="Navegação principal">{navigation.map(({ href, label }) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}</nav><Link href="/contato" className="header-contact">Vamos conversar <span aria-hidden="true">↗</span></Link><button className="menu-toggle" type="button" ref={trigger} aria-label="Abrir menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>Menu <span aria-hidden="true">+</span></button></div>
-    <dialog id="mobile-menu" className="mobile-menu" ref={dialog} aria-labelledby="menu-title" onClose={() => { setOpen(false); trigger.current?.focus(); }} onClick={(event) => { if (event.target === event.currentTarget) closeMenu(); }}><div className="mobile-menu-inner"><div className="mobile-menu-top"><span id="menu-title">Explore a JP Creative</span><button type="button" onClick={closeMenu} autoFocus aria-label="Fechar menu">Fechar <span aria-hidden="true">×</span></button></div><nav aria-label="Navegação mobile">{navigation.map(({ href, label }) => <Link key={href} href={href} onClick={closeMenu} aria-current={active(href) ? "page" : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}</nav><p>Estratégia, design e tecnologia.<br />Impact + Evolve.</p></div></dialog>
+    <div className="shell header-inner"><Brand /><nav className="desktop-nav" aria-label="Navegação principal">{links.map(({ href, label }) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}</nav><QuoteLink className="button button-secondary header-contact" /><button className="menu-toggle" type="button" ref={trigger} aria-label="Abrir menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>Menu <span aria-hidden="true">+</span></button></div>
+    <dialog id="mobile-menu" className="mobile-menu" ref={dialog} aria-labelledby="menu-title" onClose={() => { setOpen(false); trigger.current?.focus(); }} onClick={(event) => { if (event.target === event.currentTarget) closeMenu(); }}><div className="mobile-menu-inner"><div className="mobile-menu-top"><span id="menu-title">Explore a JP Creative</span><button type="button" onClick={closeMenu} autoFocus aria-label="Fechar menu">Fechar <span aria-hidden="true">×</span></button></div><nav aria-label="Navegação mobile">{links.map(({ href, label }) => <Link key={href} href={href} onClick={closeMenu} aria-current={active(href) ? "page" : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}</nav><QuoteLink className="button button-light mobile-quote" /></div></dialog>
   </header>;
 }

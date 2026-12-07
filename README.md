@@ -29,8 +29,9 @@ O build inclui TypeScript. O teste de navegador exige um servidor iniciado, Play
 ## Conteúdo e estrutura
 
 - `app/data/site.ts`: canais de contato, navegação, serviços e processo.
-- `app/data/home.ts`: registro de projetos, seis destaques e faixa de marcas com logo disponível.
-- `app/data/projects.ts`: sete estudos de caso, incluindo Joacylanny e Thiemi.
+- `app/data/home.ts`: registro de projetos, cinco destaques e marcas com logo disponível.
+- `app/data/projects.ts`: seis estudos de caso, incluindo Joacylanny e Thiemi.
+- `app/data/testimonials.ts`: relatos com autorização de publicação. A seção aparece quando há conteúdo autorizado.
 - `app/data/legal.ts`: documentos operacionais preliminares.
 - `app/components/`: navegação, rodapé, composições editoriais e formulário.
 - `app/projetos/[slug]/`: páginas estáticas dos projetos.
@@ -45,4 +46,4 @@ O formulário abre um rascunho no WhatsApp. O visitante revisa e confirma o envi
 
 Veja o [registro de implementação e pendências de lançamento](docs/LANCAMENTO.md), incluindo os 17 requisitos, limitações das proteções, autorizações de portfólio e definições jurídicas necessárias. A publicação em produção exige autorização.
 
-Veja também a [atualização do portfólio de 28/10/2026](docs/ATUALIZACAO_PORTFOLIO.md), com a curadoria, as marcas, os links e os resultados das verificações mais recentes.
+O [histórico do portfólio de 28/10/2026](docs/ATUALIZACAO_PORTFOLIO.md) registra a curadoria e as verificações daquela data.

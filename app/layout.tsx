@@ -11,8 +11,8 @@ const dm = localFont({ src: "./fonts/dm-sans-latin.woff2", weight: "100 1000", v
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "JP Creative — Construímos o próximo nível.", template: "%s | JP Creative" },
-  description: "Estratégia, design e tecnologia para marcas que querem evoluir.",
+  title: { default: "JP Creative | Criação e redesign de sites", template: "%s | JP Creative" },
+  description: "Design, desenvolvimento e manutenção de sites profissionais para empresas e profissionais autônomos.",
   applicationName: site.name,
   robots: { index: true, follow: true },
 };

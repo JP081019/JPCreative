@@ -26,14 +26,6 @@ const details: Record<string, Omit<CaseStudy, keyof ExistingProject>> = {
     solution: "Um website para apresentar o trabalho de Kleber Moreira, contextualizar o atendimento e facilitar o primeiro contato.",
     focus: ["Hierarquia editorial", "Leitura confortável", "Contato acessível"],
   },
-  "ely-oliveira": {
-    year: null,
-    context: "Terapia e desenvolvimento humano apresentados por meio de uma experiência que combina proximidade e clareza.",
-    objective: "Dar espaço à identidade da profissional e organizar as informações necessárias para conhecer sua atuação.",
-    approach: "A direção visual utiliza tons quentes, uma composição intimista e imagens que acompanham a narrativa da página.",
-    solution: "Uma presença institucional com apresentação da profissional, conteúdo sobre sua atuação e caminhos de contato em desktop e celular.",
-    focus: ["Personalidade visual", "Narrativa da marca", "Experiência mobile"],
-  },
   "brava-spa": {
     year: null,
     context: "A experiência de um spa urbano traduzida para um ambiente digital de bem-estar e cuidado.",

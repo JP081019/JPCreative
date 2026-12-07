@@ -99,6 +99,13 @@ Capturas e resultados ficam em `.qa/`, fora do controle de versão. Metas LCP, I
 - Medição local isolada no Chrome, sem limitação de CPU ou rede, registrou LCP de 656 ms em 1440 px e 220 ms em 390 px, com CLS 0 nos dois tamanhos. A verificação de INP e as métricas de campo dependem de dados representativos de uso.
 - Mudanças locais na branch `main`, sem commit, push ou deploy.
 
+## Refinamento comercial de dezembro
+
+- A página inicial apresenta criação e modernização de sites, com o CTA de orçamento apontando para o WhatsApp comercial cadastrado. Os links específicos de cada serviço continuam abrindo o formulário com a opção preenchida.
+- A galeria estática usa capturas reais e preserva os cases restantes. Brava Spa está identificado como prévia. O case retirado e seus três arquivos públicos foram removidos do build e do sitemap. A documentação histórica permanece no repositório.
+- A seção de depoimentos só aparece quando `app/data/testimonials.ts` contém relatos com autorização de publicação.
+- Os destinos dos projetos foram conferidos no site local. A disponibilidade dos domínios externos não pôde ser confirmada nesta sessão.
+
 Não remover o `noindex` dos documentos preliminares até sua aprovação. Atualizar o sitemap se eles forem liberados para indexação.
 
 ## Reversão

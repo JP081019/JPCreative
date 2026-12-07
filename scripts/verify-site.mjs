@@ -32,19 +32,20 @@ async function inspectOverflow(route, width) {
   const result = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth, offenders: [...document.querySelectorAll("main *, header *, footer *")].filter((el) => {
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
-    // The logo track intentionally scrolls inside its clipped viewport; the root width remains checked.
-    return !el.closest('[aria-hidden="true"], .infinite-slider') && rect.width > 0 && style.visibility !== "hidden" && style.position !== "absolute" && (rect.right > innerWidth + 1 || rect.left < -1);
+    return !el.closest('[aria-hidden="true"]') && rect.width > 0 && style.visibility !== "hidden" && style.position !== "absolute" && (rect.right > innerWidth + 1 || rect.left < -1);
   }).slice(0, 8).map((el) => ({ tag: el.tagName, class: String(el.className), text: el.textContent.slice(0, 60) })) }));
   overflowResults.push({ route, width, ...result });
   if (result.scroll > width + 1 || result.offenders.length) failures.push({ kind: "overflow", route, width, ...result });
 }
 
 try {
-  const routes = ["/", "/projetos", "/projetos/brava-spa", "/projetos/kleber-moreira", "/projetos/ana-dias", "/projetos/ely-oliveira", "/projetos/cabanas-do-rio", "/projetos/joacylanny", "/projetos/thiemi-zanluca", "/solucoes", "/sobre", "/contato", "/privacidade", "/termos", "/cookies", "/reembolsos-e-cancelamentos"];
+  const routes = ["/", "/projetos", "/projetos/brava-spa", "/projetos/kleber-moreira", "/projetos/ana-dias", "/projetos/cabanas-do-rio", "/projetos/joacylanny", "/projetos/thiemi-zanluca", "/solucoes", "/sobre", "/contato", "/privacidade", "/termos", "/cookies", "/reembolsos-e-cancelamentos"];
   const indexedPaths = routes.slice(0, -4);
+  const removedReferences = /ely[- ]oliveira|terapiaely\.com\.br|(?:desktop|mobile)-ely|ely%20transparente/i;
   for (const route of routes) {
     const response = await page.goto(base + route, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200, route);
+    assert.doesNotMatch(await response.text(), removedReferences, `${route}: removed portfolio references`);
     assert.equal(await page.locator("h1").count(), 1, `${route}: one h1`);
     assert.ok(await page.title(), `${route}: title`);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -61,7 +62,7 @@ try {
     const organization = schemas.find((entry) => entry["@type"] === "Organization");
     assert.ok(organization?.["@id"], route);
     assert.equal(schemas.find((entry) => entry["@type"] === "WebSite").publisher["@id"], organization["@id"]);
-    if (route === "/solucoes") assert.equal(schemas.filter((entry) => entry["@type"] === "Service").length, 4);
+    if (route === "/solucoes") assert.equal(schemas.filter((entry) => entry["@type"] === "Service").length, 5);
     if (route.startsWith("/projetos/")) {
       assert.match(await page.locator('meta[property="og:image"]').getAttribute("content"), /desktop-/, "Project-specific Open Graph");
       assert.match(await page.locator('meta[name="twitter:image"]').getAttribute("content"), /desktop-/, "Project-specific Twitter image");
@@ -140,6 +141,9 @@ try {
   checkingNotFound = true;
   const missing = await page.goto(base + "/projetos/inexistente", { waitUntil: "networkidle" });
   assert.equal(missing.status(), 404);
+  for (const path of ["/projetos/ely-oliveira", "/Telas/desktop-ely.png", "/Telas/mobile-ely.png", "/Logos%20-%20clientes/Logo%20-%20Ely%20Transparente.jpeg"]) {
+    assert.equal((await context.request.get(base + path)).status(), 404, path);
+  }
   const notFound = await page.goto(base + "/pagina-inexistente", { waitUntil: "networkidle" });
   assert.equal(notFound.status(), 404);
   assert.match(await page.locator("h1").innerText(), /outro caminho/);
@@ -167,7 +171,7 @@ try {
   assert.equal(response.headers()["x-content-type-options"], "nosniff");
   assert.equal(response.headers()["x-frame-options"], "DENY");
   assert.equal(response.headers()["referrer-policy"], "no-referrer");
-  assert.equal(await page.locator("h1>span").first().evaluate((el) => getComputedStyle(el).animationName), "none", "Reduced motion");
+  assert.equal(await page.locator(".hero-copy").evaluate((el) => getComputedStyle(el).animationName), "none", "Reduced motion");
   await page.screenshot({ path: path.join(output, "desktop-hero.png") });
   await page.screenshot({ path: path.join(output, "desktop-full.png"), fullPage: true });
   await page.locator("#projetos").screenshot({ path: path.join(output, "portfolio.png"), style: ".site-header,.skip-link {visibility:hidden!important}" });
@@ -182,10 +186,22 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(base, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("h1>span").first().evaluate((el) => getComputedStyle(el).animationName), "title-enter");
-  const geometry = await page.locator(".geometry").boundingBox();
-  const actions = await page.locator(".hero-actions").boundingBox();
-  assert.ok(geometry.y + geometry.height <= actions.y, "Hero geometry does not overlap actions");
+  assert.equal(await page.locator(".hero-copy").evaluate((el) => getComputedStyle(el).animationName), "title-enter");
+  const actions = page.locator(".hero-actions");
+  const quote = actions.getByRole("link", { name: "Solicitar orçamento" });
+  const url = new URL(await quote.getAttribute("href"));
+  assert.equal(url.origin + url.pathname, "https://wa.me/5548996656319");
+  assert.match(url.searchParams.get("text"), /solicitar um orçamento/);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const quoteBox = await quote.boundingBox();
+  assert.ok(quoteBox.y > 0 && quoteBox.y + quoteBox.height < 768, "Quote is available in the first fold");
+  await actions.getByRole("link", { name: "Conhecer projetos" }).click();
+  await page.waitForURL(base + "/#projetos");
+  assert.equal(await page.locator("#processo li").count(), 4);
+  assert.equal(await page.locator("#depoimentos").count(), 0);
+  await page.getByRole("link", { name: "Conversar sobre Redesign e modernização" }).click();
+  await page.waitForURL(base + "/contato?servico=reformulacao");
+  assert.equal(await page.getByLabel("Serviço desejado").inputValue(), "reformulacao");
   assert.deepEqual(runtimeErrors, [], "Browser runtime and CSP errors");
   assert.deepEqual(failures, [], "Responsive and accessibility checks");
   console.log(`PASS: ${routes.length} routes; ${overflowResults.length} viewport checks; navigation, WhatsApp draft and fallback, 404, SEO, headers, reduced motion, cookies and storage.`);
