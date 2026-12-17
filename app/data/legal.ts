@@ -27,8 +27,8 @@ export const legalDocuments: Record<"privacy" | "terms" | "cookies" | "cancellat
     ],
   },
   cookies: {
-    path: "/cookies", title: "Cookies e navegação.", description: "O que esta versão utiliza no navegador e como tratamos ferramentas de rastreamento.",
-    notice: "Esta versão da aplicação não instala cookies de publicidade ou analytics e não grava preferências em armazenamento local. A infraestrutura de hospedagem deve ser auditada antes do lançamento para confirmar o inventário final.",
+    path: "/cookies", title: "Ei, que tal um cookie? 🍪", description: "O que esta versão utiliza no navegador e como tratamos ferramentas de rastreamento.",
+    notice: "Não são os de chocolate! Este site não usa cookies de publicidade ou de análise de visitas e não salva preferências no navegador. Por isso, não há cookies opcionais para você escolher aqui.",
     sections: [
       { title: "O que está implementado", paragraphs: ["Não há scripts de rastreamento, pixels, anúncios ou ferramentas de análise de audiência no código do website. As fontes são hospedadas junto à aplicação. Não há conteúdo de redes sociais incorporado que seja carregado automaticamente.", "O conteúdo digitado no formulário permanece na memória da página enquanto ela estiver aberta. A aplicação não o grava em cookies, localStorage ou sessionStorage."] },
       { title: "Por que não há um banner", paragraphs: ["Não há categorias opcionais de cookies ou rastreadores a autorizar nesta implementação. Por isso, o website não apresenta um banner artificial de consentimento nem um botão de preferências sem função.", "Se ferramentas opcionais forem adicionadas, suas finalidades, fornecedores e bases legais deverão ser definidos antes da ativação. Quando houver tratamento baseado em consentimento, o mecanismo deverá permitir aceitar, rejeitar os opcionais e rever a escolha."] },
