@@ -5,6 +5,7 @@ export const site = {
   name: "JP Creative",
   url: "https://jpcreative.com.br",
   email: "joao081019p0edrodasilv@gmail.com",
+  whatsappNumber,
   whatsapp: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(quoteMessage)}`,
   instagram: "https://instagram.com/jpcreative.dev",
   linkedin: "https://www.linkedin.com/in/jo%C3%A3o-pedro-silva-380a1b32a",

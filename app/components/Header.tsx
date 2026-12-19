@@ -12,7 +12,7 @@ const links = approvedTestimonials.length
   ? [...navigation.slice(0, -1), { href: "/#depoimentos", label: "Depoimentos" }, navigation[navigation.length - 1]]
   : navigation;
 
-export function Header() {
+export function Header({ belowHero = false }: { belowHero?: boolean }) {
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -41,6 +41,8 @@ export function Header() {
 
   function closeMenu() { dialog.current?.close(); }
   function active(href: string) { return href === "/" ? pathname === "/" : pathname.startsWith(href); }
+
+  if ((pathname === "/") !== belowHero) return null;
 
   return <header className="site-header" ref={header}>
     <div className="shell header-inner"><Brand /><nav className="desktop-nav" aria-label="Navegação principal">{links.map(({ href, label }) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}</nav><QuoteLink className="button button-secondary header-contact" /><button className="menu-toggle" type="button" ref={trigger} aria-label="Abrir menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => { dialog.current?.showModal(); setOpen(true); }}>Menu <span aria-hidden="true">+</span></button></div>

@@ -1,11 +1,14 @@
-import Image from "next/image";
-import Link from "next/link";
-import { Arrow, ButtonLink, Partnership, Process, ProjectArtwork, ProjectCard, SectionIntro, ServicesList } from "./components/Editorial";
-import { ContactSection } from "./components/ContactSection";
-import { QuoteLink } from "./components/QuoteLink";
+import type { Viewport } from "next";
+import { TypographicHero } from "./components/TypographicHero";
+import { TrustStrip } from "./components/TrustStrip";
+import { PossibilityLab } from "./components/PossibilityLab";
+import { MineralCarousel } from "./components/MineralCarousel";
+import { mineralProjects } from "./data/mineral-projects";
+import { approvedTestimonials } from "./data/testimonials";
+import { CreationLine } from "./components/CreationLine";
+import { PossibilityBuilder } from "./components/PossibilityBuilder";
 import { Testimonials } from "./components/Testimonials";
 import { portfolioBrands } from "./data/home";
-import { caseStudies, getProject } from "./data/projects";
 import { pageMetadata } from "./lib/metadata";
 
 export const metadata = pageMetadata(
@@ -14,70 +17,29 @@ export const metadata = pageMetadata(
   "/",
 );
 
+export const viewport: Viewport = { themeColor: "#16191B" };
+
+const trustBrands = ["Cabanas do Rio", "Luciana Estruque", "Kleber Moreira", "Ana Paula"].flatMap(name =>
+  portfolioBrands.filter(brand => brand.name === name).map(({ name, logo }) => ({ name, logo }))
+);
+const anaPaulaQuote = { author: "Ana Paula", quote: "Maravilhoso seu trabalho! Vou sempre recomendá-lo" };
+// The provided copy is previewable locally, but production requires recorded permission.
+const trustQuote = approvedTestimonials.find(item => item.author === anaPaulaQuote.author && item.quote === anaPaulaQuote.quote)
+  ?? (process.env.NODE_ENV === "development" ? anaPaulaQuote : undefined);
+
 export default function Home() {
-  const heroProject = getProject("joacylanny");
-  const featured = caseStudies.filter(({ featured }) => featured);
-  const leadProject = featured.find(({ slug }) => slug === "cabanas-do-rio");
 
   return (
     <>
-      <section className="hero shell" id="inicio" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <p className="eyebrow hero-label">Estúdio independente de design e desenvolvimento web</p>
-          <h1 id="hero-title">Sites profissionais feitos para o seu negócio.</h1>
-          <p className="hero-description">Criamos e modernizamos sites para empresas e profissionais que querem apresentar seu trabalho com clareza e facilitar o contato com clientes.</p>
-          <div className="hero-actions">
-            <QuoteLink />
-            <ButtonLink href="#projetos" secondary>Conhecer projetos</ButtonLink>
-          </div>
-        </div>
-        {heroProject && (
-          <Link className="hero-case" href={`/projetos/${heroProject.slug}`} aria-label={`Conhecer o projeto de ${heroProject.name}`}>
-            <ProjectArtwork project={heroProject} large priority sizes="(max-width: 700px) 76vw, 36vw" />
-            <span className="hero-case-caption">
-              <span>{heroProject.name} <span className="hero-case-category">{heroProject.category}</span></span>
-              <Arrow />
-            </span>
-          </Link>
-        )}
-      </section>
+      <TypographicHero />
+      <TrustStrip brands={trustBrands} quote={trustQuote} />
+      <PossibilityLab />
 
-      <section className="solutions-section section-pad" id="solucoes">
-        <div className="shell">
-          <SectionIntro label="Serviços" title="O que seu site precisa fazer hoje?">
-            <p>Da criação ao suporte contínuo, encontre a opção que faz sentido para o momento do seu negócio.</p>
-          </SectionIntro>
-          <ServicesList />
-          <div className="service-contact"><QuoteLink /></div>
-        </div>
-      </section>
+      <MineralCarousel projects={mineralProjects} />
 
-      <section className="portfolio section-pad" id="projetos">
-        <div className="shell">
-          <SectionIntro label="Portfólio" title="Projetos selecionados.">
-            <p>Explore sites da JP Creative em diferentes segmentos e veja como cada projeto funciona em telas grandes e pequenas.</p>
-          </SectionIntro>
-          <div className="portfolio-grid">
-            {leadProject && <ProjectCard project={leadProject} featured />}
-            {featured.filter((project) => project !== leadProject).map((project) => <ProjectCard key={project.slug} project={project} />)}
-          </div>
-          <div className="portfolio-end">
-            <ButtonLink href="/projetos" secondary>Ver todos os projetos</ButtonLink>
-            <QuoteLink />
-          </div>
-          <ul className="portfolio-brand-list" aria-label="Marcas no portfólio">
-            {portfolioBrands.map(({ name, logo, url }) => {
-              const image = <Image src={logo} alt={name} sizes="128px" />;
-              return <li key={name}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar site de ${name}`}>{image}</a> : image}</li>;
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <Process />
+      <CreationLine />
+      <PossibilityBuilder />
       <Testimonials />
-      <Partnership />
-      <div className="home-contact"><ContactSection /></div>
     </>
   );
 }

@@ -1,0 +1,123 @@
+@font-face {
+  font-family: Trust Plex Mono;
+  src: url("../fonts/ibm-plex-mono-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+.strip {
+  --surface: var(--color-graphite, #16191b);
+  --type: var(--color-porcelain, #ebe9e4);
+  --rule: var(--color-forest, #667d72);
+  --accent: var(--color-sage, #a6b7ac);
+  --sweep: cubic-bezier(.22, 1, .36, 1);
+  color: var(--type);
+  background: var(--surface);
+  border-block-start: 1px solid color-mix(in srgb, var(--rule) 42%, transparent);
+  padding-block: clamp(42px, 4.35vw, 62px);
+  scroll-margin-top: calc(-1 * var(--trust-header-offset, 110px));
+}
+.strip:focus { outline: none; }
+.inner { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; }
+.strip[data-has-quote="true"] .inner { grid-template-columns: minmax(0, .91fr) minmax(0, .93fr) minmax(0, 1.16fr); }
+.brands, .impact, .signature { min-width: 0; position: relative; margin: 0; }
+.brands { padding-inline-end: clamp(14px, 3vw, 46px); }
+.cluster {
+  --diameter: clamp(46px, 4vw, 57px);
+  --overlap: clamp(10px, 1.1vw, 15px);
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  isolation: isolate;
+}
+.brand { position: relative; flex: 0 0 var(--diameter); }
+.brand + .brand { margin-inline-start: calc(-1 * var(--overlap)); }
+.brand button { display: block; width: var(--diameter); height: var(--diameter); padding: 0; border-radius: 50%; border: 0; background: none; color: inherit; cursor: pointer; position: relative; overflow: visible; }
+.disc {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+  background: var(--type); border: 3px solid var(--surface);
+  padding: 7px; transition: transform 340ms var(--sweep), background 220ms ease;
+}
+.disc img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand:hover, .brand:focus-within, .brand:has([aria-pressed="true"]) { z-index: 2; }
+.brand button:focus-visible { outline: none; }
+button:focus-visible .disc { outline: 2px solid var(--type); outline-offset: 1px; }
+.brand button:focus-visible .disc, .brand button[aria-pressed="true"] .disc { transform: translateY(-7px) scale(1.1); }
+.brand button { transition: transform 340ms var(--sweep); }
+@media (hover: hover) and (pointer: fine) {
+  .cluster:hover button, .cluster:has(button:focus-visible) button { transform: translateX(calc(var(--brand-index) * 5px)); }
+  .brand:hover .disc { transform: translateY(-7px) scale(1.1); }
+  .brand:hover .tooltip { opacity: 1; visibility: visible; transform: translateY(-5px); }
+}
+.tooltip {
+  position: absolute; z-index: 1; pointer-events: none;
+  inset-inline-start: min(0px, calc(var(--brand-index) * -4px)); bottom: calc(100% + 7px);
+  width: max-content; max-width: min(145px, 55vw); text-align: start;
+  padding: 6px 8px; border-radius: 2px; background: var(--type); color: var(--surface);
+  font: 400 .69rem/1.3 Trust Plex Mono, monospace; letter-spacing: .005em;
+  opacity: 0; visibility: hidden;
+  transition: transform 320ms var(--sweep), opacity 180ms ease, visibility 180ms ease;
+}
+.brand button:focus-visible + .tooltip, .brand button[aria-pressed="true"] + .tooltip { opacity: 1; visibility: visible; transform: translateY(-5px); }
+.brandCaption, .label, .signature figcaption { font-weight: 500; font-size: .9rem; line-height: 1.4; }
+.brandCaption { margin: 0; text-wrap: pretty; }
+
+.impact, .signature { padding-inline: clamp(14px, 2.6vw, 42px); }
+.impact::before, .signature::before { content: ""; position: absolute; inset: 8% auto 8% 0; width: 1px; background: var(--rule); }
+.impact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(13px, 1.8vw, 30px); }
+.metric { display: flex; flex-direction: column-reverse; align-items: start; gap: 2px; }
+.number {
+  display: block; overflow: clip; margin: 0; padding: 0 .07em .09em 0;
+  font: 700 clamp(47px, 4.25vw, 66px)/1.01 var(--font-display), sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.087em;
+}
+.number span { display: block; }
+.label { text-wrap: pretty; }
+.signature { padding-inline-end: 0; }
+.quoteMark {
+  display: block; color: var(--accent); height: .55em;
+  font: 700 58px/.75 Georgia, serif;
+}
+.signature blockquote { margin: 0; }
+.signature blockquote p {
+  margin: 0; max-width: 29ch; text-wrap: pretty;
+  font-family: var(--font-display), sans-serif; font-size: clamp(19px, 1.68vw, 25px);
+  font-weight: 600; line-height: 1.37; letter-spacing: -.041em;
+}
+.signature figcaption { margin-top: 8px; color: var(--accent); }
+
+@media (max-width: 1050px) {
+  .strip[data-has-quote="true"] .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 25px 0; }
+  .signature { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding: 23px 0 0; }
+  .signature::before { display: none; }
+  .signature blockquote p { max-width: none; }
+}
+@media (max-width: 620px) {
+  .strip { padding-block: 34px; }
+  .strip .inner, .strip[data-has-quote="true"] .inner { grid-template-columns: minmax(0, 1fr); gap: 23px 0; }
+  .brands { padding-inline: 0; }
+  .cluster { --diameter: 46px; --overlap: 11px; }
+  .impact { padding: 21px 0 0; border-top: 1px solid var(--rule); gap: 16px; }
+  .impact::before { display: none; }
+  .number { font-size: clamp(44px, 11.5vw, 52px); }
+  .signature { padding-top: 22px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip[data-revealed] .brand { animation: trust-arrive 380ms var(--sweep) calc(150ms + 42ms * var(--brand-index)) both; }
+  .strip[data-revealed] .impact::before, .strip[data-revealed] .signature::before { animation: trust-rule 290ms ease both; }
+  .strip[data-revealed] .number span { animation: trust-number 480ms var(--sweep) 350ms both; }
+  .strip[data-revealed] .metric + .metric .number span { animation-delay: 465ms; }
+  .strip[data-revealed] .label { animation: trust-arrive 350ms var(--sweep) 535ms both; }
+  .strip[data-revealed] .metric + .metric .label { animation-delay: 620ms; }
+  .strip[data-revealed] .brandCaption { animation: trust-arrive 340ms var(--sweep) 300ms both; }
+  .strip[data-revealed] .signature > * { animation: trust-arrive 425ms var(--sweep) 620ms both; }
+  .strip[data-revealed] .signature figcaption { animation-delay: 675ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip .disc, .strip .tooltip, .strip button { transition: none; transform: none !important; }
+}
+@keyframes trust-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes trust-number { from { opacity: 0; transform: translateY(.84em); } to { opacity: 1; transform: none; } }
+@keyframes trust-rule { from { opacity: 0; transform: scaleY(.82); } to { opacity: 1; transform: none; } }
